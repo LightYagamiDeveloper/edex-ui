@@ -17,7 +17,7 @@ Il codice Electron originale resta nella storia di `main` e nel tag
 ## Stato dell'implementazione
 
 | Componente | Stato |
-|---|---|
+| --- | --- |
 | `src/Core`: terminale, PTY, monitor, file, temi, tastiera, impostazioni, avvio, aggiornamenti, scena | pronto, coperto da MSTest |
 | `src/Windows` (WPF): app a schermo intero e smoke test in CI | pronto |
 | Applicazione Linux nativa (X11/Wayland, PTY POSIX) | da fare |

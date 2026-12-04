@@ -20,7 +20,7 @@ eDEX-UI è un terminale a schermo intero nativo scritto in .NET 11, organizzato 
 ```
 
 | Modulo | Percorso | Responsabilità |
-|---|---|---|
+| --- | --- | --- |
 | `Edex.Core` | `src/Core/` | Modello puro della scena a pannelli, elaborazione sequenze ANSI, acquisizione metriche hardware da OS, emulazione tastiera virtuale e gestione configurazione. Zero dipendenze esterne. |
 | `Edex.Windows` | `src/Windows/` | Implementazione host su piattaforma Windows: finestra full-screen, binding a ConPTY (`CreatePseudoConsole`), rendering della scena tramite DrawingContext WPF ad alte prestazioni. |
 | `Edex.Core.Tests` | `tests/Core.Tests/` | Suite di test unitari MSTest eseguiti con Microsoft.Testing.Platform. |
