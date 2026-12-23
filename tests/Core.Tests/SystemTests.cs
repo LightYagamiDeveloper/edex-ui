@@ -663,12 +663,26 @@ public class PtyExtraTests
     }
 
     [TestMethod]
-    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
     public void ResolvesExecutablesOnPath()
     {
         Assert.AreEqual("/bin/sh", UnixPty.ResolveExecutable("/bin/sh"));
-        Assert.EndsWith("/sh", UnixPty.ResolveExecutable("sh"));
-        Assert.AreEqual("edex-missing-binary", UnixPty.ResolveExecutable("edex-missing-binary"));
+
+        // Search a controlled directory instead of the machine's real PATH, so the
+        // test checks the resolver itself on every OS (Windows included).
+        var dir = Path.Combine(Path.GetTempPath(), "edex-path-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var exe = Path.Combine(dir, "edex-fake-shell");
+            File.WriteAllText(exe, "");
+            Assert.AreEqual(exe, UnixPty.ResolveExecutable("edex-fake-shell", dir));
+            Assert.AreEqual(exe, UnixPty.ResolveExecutable("edex-fake-shell", $"/nonexistent{Path.PathSeparator}{dir}"));
+            Assert.AreEqual("edex-missing-binary", UnixPty.ResolveExecutable("edex-missing-binary", dir));
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
     }
 }
 
@@ -676,12 +690,24 @@ public class PtyExtraTests
 public class MacSysctlTests
 {
     [TestMethod]
-    [OSCondition(OperatingSystems.OSX)]
     public void ReadsKeysOnMacOnly()
     {
-        Assert.IsGreaterThan(0UL, MacSysctl.ReadUInt64("hw.memsize"));
-        Assert.AreNotEqual("", MacSysctl.ReadString("machdep.cpu.brand_string"));
+        if (OperatingSystem.IsMacOS())
+        {
+            Assert.IsGreaterThan(0UL, MacSysctl.ReadUInt64("hw.memsize"));
+            Assert.AreNotEqual("", MacSysctl.ReadString("machdep.cpu.brand_string"));
+        }
+
+        // Missing keys are reported as defaults, never as exceptions.
         Assert.AreEqual(0UL, MacSysctl.ReadUInt64("edex.no.such.key"));
         Assert.AreEqual("", MacSysctl.ReadString("edex.no.such.key"));
+
+        // Off macOS the sysctl API does not exist: the readers degrade to defaults
+        // instead of throwing DllNotFoundException.
+        if (!OperatingSystem.IsMacOS())
+        {
+            Assert.AreEqual(0UL, MacSysctl.ReadUInt64("hw.memsize"));
+            Assert.AreEqual("", MacSysctl.ReadString("machdep.cpu.brand_string"));
+        }
     }
 }
