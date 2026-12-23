@@ -14,8 +14,7 @@ o librerie UI di terze parti: solo .NET e le API del sistema operativo.
 Il codice Electron originale resta nella storia di `main` e nel tag
 `archivio/electron`.
 
-<details>
-<summary><b>Indice</b></summary>
+## Indice
 
 - [Stato dell'implementazione](#stato-dellimplementazione)
 - [Requisiti](#requisiti)
@@ -26,8 +25,6 @@ Il codice Electron originale resta nella storia di `main` e nel tag
 - [Contribuire](#contribuire)
 - [Licenza](#licenza)
 - [Crediti](#crediti)
-
-</details>
 
 ## Stato dell'implementazione
 
