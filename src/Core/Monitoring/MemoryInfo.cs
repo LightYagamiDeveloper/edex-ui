@@ -108,6 +108,11 @@ internal static class MacSysctl
 {
     internal static ulong ReadUInt64(string name)
     {
+        if (!OperatingSystem.IsMacOS())
+        {
+            return 0;
+        }
+
         ulong value = 0;
         var size = (IntPtr)sizeof(ulong);
         return sysctlbyname(name, ref value, ref size, IntPtr.Zero, IntPtr.Zero) == 0 ? value : 0;
@@ -115,6 +120,11 @@ internal static class MacSysctl
 
     internal static string ReadString(string name)
     {
+        if (!OperatingSystem.IsMacOS())
+        {
+            return "";
+        }
+
         var size = IntPtr.Zero;
         if (sysctlbyname(name, null, ref size, IntPtr.Zero, IntPtr.Zero) != 0 || size == IntPtr.Zero)
         {

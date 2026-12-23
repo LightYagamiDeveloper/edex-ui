@@ -98,14 +98,17 @@ internal sealed partial class UnixPty : IPtyConnection
         return new UnixPty(pid, master);
     }
 
-    internal static string ResolveExecutable(string shell)
+    internal static string ResolveExecutable(string shell) =>
+        ResolveExecutable(shell, Environment.GetEnvironmentVariable("PATH"));
+
+    internal static string ResolveExecutable(string shell, string? searchPath)
     {
         if (shell.Contains('/'))
         {
             return shell;
         }
 
-        foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? "/usr/bin:/bin").Split(':', StringSplitOptions.RemoveEmptyEntries))
+        foreach (var dir in (searchPath ?? "/usr/bin:/bin").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
         {
             var candidate = Path.Combine(dir, shell);
             if (File.Exists(candidate))
