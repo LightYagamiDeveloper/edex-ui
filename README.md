@@ -78,7 +78,7 @@ Distribuzione portatile (zip self-contained, nessun .NET da installare):
 
 ## Struttura
 
-```
+```text
 src/Core/       nucleo multipiattaforma (PTY, monitoraggio, file, temi, tastiera, impostazioni)
 src/Windows/    host WPF a schermo intero per Windows (ConPTY, rendering scena)
 src/Cli/        entry point CLI e packaging

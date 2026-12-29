@@ -8,10 +8,6 @@ Le modifiche rilevanti sono elencate qui. Il formato segue
 
 Versione 3.0.0 in preparazione (`Directory.Build.props`).
 
-### Modificato
-
-- README: indice dei contenuti.
-
 ### Aggiunto
 
 - Riscrittura nativa in .NET 11 (`src/Core`): terminale VT/xterm con PTY
@@ -25,6 +21,7 @@ Versione 3.0.0 in preparazione (`Directory.Build.props`).
 
 ### Modificato
 
+- README: indice dei contenuti.
 - SDK .NET 11 in versione GA (`11.0.100`).
 - Core C#: graffe obbligatorie, costanti al posto dei numeri magici e parser
   VT con tabelle di dispatch (complessità ridotta).

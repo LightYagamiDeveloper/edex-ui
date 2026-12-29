@@ -8,16 +8,16 @@ namespace Edex.Core.Settings;
 public sealed record AppSettings
 {
     /// <summary>Valore minimo accettabile di <see cref="FontSize"/>.</summary>
-    public const double MinFontSize = 6;
+    public static double MinFontSize { get; } = 6;
 
     /// <summary>Valore massimo accettabile di <see cref="FontSize"/>.</summary>
-    public const double MaxFontSize = 72;
+    public static double MaxFontSize { get; } = 72;
 
     /// <summary>Intervallo minimo accettabile di <see cref="MonitorIntervalMs"/>.</summary>
-    public const int MinMonitorIntervalMs = 100;
+    public static int MinMonitorIntervalMs { get; } = 100;
 
     /// <summary>Intervallo massimo accettabile di <see cref="MonitorIntervalMs"/>.</summary>
-    public const int MaxMonitorIntervalMs = 60_000;
+    public static int MaxMonitorIntervalMs { get; } = 60_000;
 
     /// <summary>Interprete da avviare.</summary>
     public string Shell { get; init; } = DefaultShell();
@@ -86,7 +86,7 @@ public sealed record AppSettings
             problems.Add($"Scrollback deve essere positivo (valore: {Scrollback}).");
         }
 
-        if (MonitorIntervalMs is < MinMonitorIntervalMs or > MaxMonitorIntervalMs)
+        if (MonitorIntervalMs < MinMonitorIntervalMs || MonitorIntervalMs > MaxMonitorIntervalMs)
         {
             problems.Add($"MonitorIntervalMs deve essere tra {MinMonitorIntervalMs} e {MaxMonitorIntervalMs} (valore: {MonitorIntervalMs}).");
         }

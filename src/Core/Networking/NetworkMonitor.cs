@@ -95,14 +95,32 @@ public sealed class NetworkMonitor
     private double? _lastPing;
     private DateTime _lastPingTime = DateTime.MinValue;
 
-    public NetworkMonitor(string pingHost = "one.one.one.one", INetworkProbe? probe = null, Func<DateTime>? clock = null)
+    public NetworkMonitor() : this("one.one.one.one", null, null)
+    {
+    }
+
+    public NetworkMonitor(string pingHost) : this(pingHost, null, null)
+    {
+    }
+
+    public NetworkMonitor(INetworkProbe probe) : this("one.one.one.one", probe, null)
+    {
+    }
+
+    public NetworkMonitor(string pingHost, INetworkProbe? probe) : this(pingHost, probe, null)
+    {
+    }
+
+    public NetworkMonitor(string pingHost, INetworkProbe? probe, Func<DateTime>? clock)
     {
         _pingHost = pingHost;
         _probe = probe ?? new SystemNetworkProbe();
         _clock = clock ?? (() => DateTime.UtcNow);
     }
 
-    public async Task<NetworkSnapshot> SampleAsync(CancellationToken cancellationToken = default)
+    public Task<NetworkSnapshot> SampleAsync() => SampleAsync(CancellationToken.None);
+
+    public async Task<NetworkSnapshot> SampleAsync(CancellationToken cancellationToken)
     {
         var nic = FindPrimaryInterface(_probe.Interfaces());
         if (nic is null)

@@ -161,7 +161,17 @@ internal sealed partial class UnixPty : IPtyConnection
     private const nuint TiocswinszMac = 0x80087467;
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct WinSize { public ushort Rows, Columns, XPixels, YPixels; }
+    private struct WinSize : IEquatable<WinSize>
+    {
+        public ushort Rows, Columns, XPixels, YPixels;
+
+        public readonly bool Equals(WinSize other) =>
+            Rows == other.Rows && Columns == other.Columns && XPixels == other.XPixels && YPixels == other.YPixels;
+
+        public override readonly bool Equals(object? obj) => obj is WinSize other && Equals(other);
+
+        public override readonly int GetHashCode() => HashCode.Combine(Rows, Columns, XPixels, YPixels);
+    }
 
     [LibraryImport("libc", EntryPoint = "forkpty", SetLastError = true)]
     private static partial int ForkPty(out int master, IntPtr name, IntPtr termios, ref WinSize size);
