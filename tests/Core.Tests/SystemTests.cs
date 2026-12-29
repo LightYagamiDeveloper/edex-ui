@@ -23,7 +23,8 @@ public class SafeTests
         Assert.AreEqual(5, Safe.Run(() => 5, -1));
         Assert.AreEqual(-1, Safe.Run<int>(() => throw new IOException(), -1));
         Assert.AreEqual(-1, Safe.Run<int>(() => throw new FormatException(), -1));
-        Assert.ThrowsExactly<ArgumentNullException>(() => Safe.Run<int>(() => throw new ArgumentNullException("x"), -1));
+        Assert.ThrowsExactly<ArgumentNullException>(
+            () => Safe.Run<int>(() => throw new ArgumentNullException("x"), -1));
     }
 }
 
@@ -69,7 +70,8 @@ public class MonitoringTests
     [TestMethod]
     public void ParsesMeminfo()
     {
-        var withAvailable = MemoryInfo.ParseMeminfo("MemTotal: 1000 kB\nMemFree: 100 kB\nMemAvailable: 400 kB\nBuffers: 1 kB\nCached: 1 kB\nshort\n");
+        var withAvailable = MemoryInfo.ParseMeminfo(
+            "MemTotal: 1000 kB\nMemFree: 100 kB\nMemAvailable: 400 kB\nBuffers: 1 kB\nCached: 1 kB\nshort\n");
         Assert.AreEqual(1000UL * 1024, withAvailable.TotalBytes);
         Assert.AreEqual(400UL * 1024, withAvailable.AvailableBytes);
         Assert.AreEqual(600UL * 1024, withAvailable.UsedBytes);
@@ -205,8 +207,13 @@ public class ThemeExtraTests
         Assert.HasCount(ThemeLibrary.BuiltIn.Count, ThemeLibrary.Load(null));
         Assert.HasCount(ThemeLibrary.BuiltIn.Count, ThemeLibrary.Load("/does/not/exist"));
         Assert.IsNull(ThemeLibrary.TryParse("null", "x"));
-        Assert.AreEqual("fallback", ThemeLibrary.TryParse(ThemeLibrary.Serialize(ThemeLibrary.BuiltIn[0] with { Name = " " }), "fallback")?.Name);
-        Assert.IsNull(ThemeLibrary.TryParse(ThemeLibrary.Serialize(ThemeLibrary.BuiltIn[0] with { Ansi = ["#000000"] }), "x"));
+        Assert.AreEqual(
+            "fallback",
+            ThemeLibrary.TryParse(ThemeLibrary.Serialize(ThemeLibrary.BuiltIn[0] with { Name = " " }),
+                "fallback")?.Name);
+        Assert.IsNull(ThemeLibrary.TryParse(
+            ThemeLibrary.Serialize(ThemeLibrary.BuiltIn[0] with { Ansi = ["#000000"] }),
+            "x"));
         Assert.IsNull(ThemeLibrary.TryParse("{", "x"));
         Assert.AreEqual("amber", ThemeLibrary.Find(ThemeLibrary.BuiltIn, "AMBER").Name);
         Assert.AreEqual("tron", ThemeLibrary.Find(ThemeLibrary.BuiltIn, "nope").Name);
@@ -253,17 +260,33 @@ public class TerminalExtraTests
         Assert.AreEqual(11, blank.End.Column);
         var outside = TextSelection.Word(snapshot, new CellPosition(3, 9));
         Assert.IsEmpty(outside.GetText(snapshot));
-        Assert.AreEqual("\nab $$ cd/e\nxyz\n", new TextSelection(new CellPosition(-3, -2), new CellPosition(40, 5)).GetText(snapshot));
+        Assert.AreEqual(
+            "\nab $$ cd/e\nxyz\n",
+            new TextSelection(new CellPosition(-3, -2), new CellPosition(40, 5)).GetText(snapshot));
         Assert.AreEqual("xyz", TextSelection.Line(snapshot, 1).GetText(snapshot));
     }
 
     [TestMethod]
     public void MouseEdgeCases()
     {
-        Assert.AreEqual("\x1b[<3;1;1m", MouseEncoder.Encode(MouseTrackingMode.AnyEvent, true, new MouseEvent(MouseEventKind.Release, MouseButton.None, new CellPosition(0, 0))));
-        Assert.IsNull(MouseEncoder.Encode(MouseTrackingMode.Normal, false, new MouseEvent(MouseEventKind.Press, MouseButton.Left, new CellPosition(300, 0))));
-        Assert.IsNull(MouseEncoder.Encode(MouseTrackingMode.Normal, false, new MouseEvent(MouseEventKind.Press, MouseButton.Left, new CellPosition(0, 300))));
-        Assert.IsNull(MouseEncoder.Encode(MouseTrackingMode.Normal, true, new MouseEvent(MouseEventKind.Release, MouseButton.WheelUp, new CellPosition(0, 0))));
+        Assert.AreEqual(
+            "\x1b[<3;1;1m",
+            MouseEncoder.Encode(
+                MouseTrackingMode.AnyEvent,
+                true,
+                new MouseEvent(MouseEventKind.Release, MouseButton.None, new CellPosition(0, 0))));
+        Assert.IsNull(MouseEncoder.Encode(
+            MouseTrackingMode.Normal,
+            false,
+            new MouseEvent(MouseEventKind.Press, MouseButton.Left, new CellPosition(300, 0))));
+        Assert.IsNull(MouseEncoder.Encode(
+            MouseTrackingMode.Normal,
+            false,
+            new MouseEvent(MouseEventKind.Press, MouseButton.Left, new CellPosition(0, 300))));
+        Assert.IsNull(MouseEncoder.Encode(
+            MouseTrackingMode.Normal,
+            true,
+            new MouseEvent(MouseEventKind.Release, MouseButton.WheelUp, new CellPosition(0, 0))));
     }
 }
 
@@ -425,13 +448,17 @@ public class GeoLocatorTests
 {
     private sealed class Routes(Func<string, HttpResponseMessage> respond) : HttpMessageHandler
     {
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken) =>
             Task.FromResult(respond(request.RequestUri!.Host));
     }
 
-    private static HttpResponseMessage Json(string body) => new(HttpStatusCode.OK) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+    private static HttpResponseMessage Json(string body) =>
+        new(HttpStatusCode.OK) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
 
-    private const string Good = """{"latitude":45.4,"longitude":9.2,"city":"Milano","country":"Italy","country_name":"Italy","ip":"1.2.3.4"}""";
+    private const string Good =
+        """{"latitude":45.4,"longitude":9.2,"city":"Milano","country":"Italy","country_name":"Italy","ip":"1.2.3.4"}""";
 
     [TestMethod]
     public async Task FirstServiceWins()
@@ -444,10 +471,12 @@ public class GeoLocatorTests
     [TestMethod]
     public async Task FallsBackToSecondService()
     {
-        using var http = new HttpClient(new Routes(host => host == "ipwho.is" ? Json("""{"success":false}""") : Json(Good)));
+        using var http = new HttpClient(
+            new Routes(host => host == "ipwho.is" ? Json("""{"success":false}""") : Json(Good)));
         Assert.AreEqual("ipapi.co", (await GeoLocator.LocateAsync(http, CancellationToken.None))?.Source);
 
-        using var broken = new HttpClient(new Routes(host => host == "ipwho.is" ? new HttpResponseMessage(HttpStatusCode.InternalServerError) : Json(Good)));
+        using var broken = new HttpClient(new Routes(host =>
+            host == "ipwho.is" ? new HttpResponseMessage(HttpStatusCode.InternalServerError) : Json(Good)));
         Assert.AreEqual("ipapi.co", (await GeoLocator.LocateAsync(broken, CancellationToken.None))?.Source);
     }
 
@@ -487,7 +516,11 @@ public class PtyExtraTests
         public override bool CanSeek => false;
         public override bool CanWrite => true;
         public override long Length => throw new NotSupportedException();
-        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
         public List<byte> Written { get; } = [];
         public bool FailWrites { get; set; }
         public bool DisposedFailure { get; set; }
@@ -573,7 +606,9 @@ public class PtyExtraTests
         Assert.IsTrue(Encoding.UTF8.GetString(pty.In.Written.ToArray()).EndsWith("a\rb\rc", StringComparison.Ordinal));
         session.Buffer.Feed("\x1b[?2004h");
         session.Paste("x");
-        Assert.IsTrue(Encoding.UTF8.GetString(pty.In.Written.ToArray()).EndsWith("\x1b[200~x\x1b[201~", StringComparison.Ordinal));
+        Assert.IsTrue(
+            Encoding.UTF8.GetString(pty.In.Written.ToArray())
+                .EndsWith("\x1b[200~x\x1b[201~", StringComparison.Ordinal));
 
         session.Resize(20, 4);
         Assert.AreEqual(0, pty.ResizedTo);
@@ -635,8 +670,22 @@ public class PtyExtraTests
     public void InteractiveShellRoundTrip()
     {
         var options = OperatingSystem.IsWindows()
-            ? new PtyOptions { Shell = "cmd.exe", Columns = 100, Rows = 20, WorkingDirectory = Path.GetTempPath(), Environment = new Dictionary<string, string> { ["EDEX_T"] = "yes" } }
-            : new PtyOptions { Shell = "sh", Columns = 100, Rows = 20, WorkingDirectory = Path.GetTempPath(), Environment = new Dictionary<string, string> { ["EDEX_T"] = "yes" } };
+            ? new PtyOptions
+            {
+                Shell = "cmd.exe",
+                Columns = 100,
+                Rows = 20,
+                WorkingDirectory = Path.GetTempPath(),
+                Environment = new Dictionary<string, string> { ["EDEX_T"] = "yes" },
+            }
+            : new PtyOptions
+            {
+                Shell = "sh",
+                Columns = 100,
+                Rows = 20,
+                WorkingDirectory = Path.GetTempPath(),
+                Environment = new Dictionary<string, string> { ["EDEX_T"] = "yes" },
+            };
         using var session = TerminalSession.Start(options);
         Assert.IsGreaterThan(0, session.ProcessId);
         session.Send(OperatingSystem.IsWindows() ? "echo %EDEX_T%-ok\r" : "echo $EDEX_T-ok\r");
@@ -652,11 +701,13 @@ public class PtyExtraTests
         var name = "edex-no-such-program-" + Guid.NewGuid().ToString("N");
         if (OperatingSystem.IsWindows())
         {
-            Assert.ThrowsExactly<System.ComponentModel.Win32Exception>(() => PtyFactory.Spawn(new PtyOptions { Shell = name }));
+            Assert.ThrowsExactly<System.ComponentModel.Win32Exception>(
+                () => PtyFactory.Spawn(new PtyOptions { Shell = name }));
         }
         else
         {
-            using var session = TerminalSession.Start(new PtyOptions { Shell = name, WorkingDirectory = "/does/not/exist" });
+            using var session = TerminalSession.Start(
+                new PtyOptions { Shell = name, WorkingDirectory = "/does/not/exist" });
             WaitFor(() => session.HasExited, 30);
             Assert.AreEqual(127, session.ExitCode);
         }
@@ -676,7 +727,8 @@ public class PtyExtraTests
             var exe = Path.Combine(dir, "edex-fake-shell");
             File.WriteAllText(exe, "");
             Assert.AreEqual(exe, UnixPty.ResolveExecutable("edex-fake-shell", dir));
-            Assert.AreEqual(exe, UnixPty.ResolveExecutable("edex-fake-shell", $"/nonexistent{Path.PathSeparator}{dir}"));
+            Assert.AreEqual(exe,
+                UnixPty.ResolveExecutable("edex-fake-shell", $"/nonexistent{Path.PathSeparator}{dir}"));
             Assert.AreEqual("edex-missing-binary", UnixPty.ResolveExecutable("edex-missing-binary", dir));
         }
         finally

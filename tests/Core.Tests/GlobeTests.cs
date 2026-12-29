@@ -47,10 +47,14 @@ public class GlobeTests
     [TestMethod]
     public void ParsesKeylessGeolocationResponses()
     {
-        var who = GeoLocator.ParseIpWhoIs(JsonElement.Parse("""{"ip":"203.0.113.9","success":true,"latitude":45.07,"longitude":7.69,"city":"Turin","country":"Italy"}"""));
+        var who = GeoLocator.ParseIpWhoIs(JsonElement.Parse(
+            """
+            {"ip":"203.0.113.9","success":true,"latitude":45.07,"longitude":7.69,"city":"Turin","country":"Italy"}
+            """));
         Assert.AreEqual(new GeoLocation(45.07, 7.69, "Turin", "Italy", "203.0.113.9", "ipwho.is"), who);
         Assert.IsNull(GeoLocator.ParseIpWhoIs(JsonElement.Parse("""{"success":false,"message":"reserved range"}""")));
-        var co = GeoLocator.ParseIpApiCo(JsonElement.Parse("""{"ip":"203.0.113.9","city":"Milan","country_name":"Italy","latitude":45.46,"longitude":9.19}"""));
+        var co = GeoLocator.ParseIpApiCo(JsonElement.Parse(
+            """{"ip":"203.0.113.9","city":"Milan","country_name":"Italy","latitude":45.46,"longitude":9.19}"""));
         Assert.AreEqual("Milan", co?.City);
         Assert.IsNull(GeoLocator.ParseIpApiCo(JsonElement.Parse("""{"error":true,"reason":"RateLimited"}""")));
         Assert.IsNull(GeoLocator.ParseIpApiCo(JsonElement.Parse("""{"latitude":"x","longitude":1}""")));

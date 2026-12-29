@@ -46,35 +46,12 @@ internal sealed partial class UnixPty : IPtyConnection
     internal static UnixPty Spawn(PtyOptions options)
     {
         string executable = ResolveExecutable(options.Shell);
-        var env = PtyFactory.BuildEnvironment(options.Environment);
-        string cwd = !string.IsNullOrEmpty(options.WorkingDirectory) && Directory.Exists(options.WorkingDirectory)
-            ? options.WorkingDirectory
-            : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-
+        string cwd = ResolveWorkingDirectory(options.WorkingDirectory);
         var allocations = new List<IntPtr>();
-        static IntPtr Str(List<IntPtr> allocations, string s)
-        {
-            var p = Marshal.StringToHGlobalAnsi(s);
-            allocations.Add(p);
-            return p;
-        }
-        static IntPtr Array(List<IntPtr> allocations, IEnumerable<string> items)
-        {
-            var pointers = items.Select(item => Str(allocations, item)).Append(IntPtr.Zero).ToArray();
-            var block = Marshal.AllocHGlobal(IntPtr.Size * pointers.Length);
-            for (int i = 0; i < pointers.Length; i++)
-            {
-                Marshal.WriteIntPtr(block, i * IntPtr.Size, pointers[i]);
-            }
-
-            allocations.Add(block);
-            return block;
-        }
-
-        IntPtr path = Str(allocations, executable);
-        IntPtr argv = Array(allocations, new[] { executable }.Concat(options.Args));
-        IntPtr envp = Array(allocations, env.Select(e => $"{e.Key}={e.Value}"));
-        IntPtr dir = Str(allocations, cwd);
+        IntPtr path = AllocString(allocations, executable);
+        IntPtr argv = AllocStringArray(allocations, new[] { executable }.Concat(options.Args));
+        IntPtr envp = AllocStringArray(allocations, PtyFactory.BuildEnvironment(options.Environment).Select(e => $"{e.Key}={e.Value}"));
+        IntPtr dir = AllocString(allocations, cwd);
         var size = new WinSize { Rows = (ushort)Math.Max(2, options.Rows), Columns = (ushort)Math.Max(2, options.Columns) };
 
         Marshal.PrelinkAll(typeof(UnixPty));
@@ -85,10 +62,7 @@ internal sealed partial class UnixPty : IPtyConnection
         }
 
         int error = Marshal.GetLastPInvokeError();
-        foreach (var p in allocations)
-        {
-            Marshal.FreeHGlobal(p);
-        }
+        FreeAllocations(allocations);
 
         if (pid < 0)
         {
@@ -96,6 +70,44 @@ internal sealed partial class UnixPty : IPtyConnection
         }
 
         return new UnixPty(pid, master);
+    }
+
+    private static string ResolveWorkingDirectory(string? workingDirectory)
+    {
+        if (!string.IsNullOrEmpty(workingDirectory) && Directory.Exists(workingDirectory))
+        {
+            return workingDirectory;
+        }
+
+        return Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    }
+
+    private static IntPtr AllocString(List<IntPtr> allocations, string value)
+    {
+        var p = Marshal.StringToHGlobalAnsi(value);
+        allocations.Add(p);
+        return p;
+    }
+
+    private static IntPtr AllocStringArray(List<IntPtr> allocations, IEnumerable<string> items)
+    {
+        var pointers = items.Select(item => AllocString(allocations, item)).Append(IntPtr.Zero).ToArray();
+        var block = Marshal.AllocHGlobal(IntPtr.Size * pointers.Length);
+        for (int i = 0; i < pointers.Length; i++)
+        {
+            Marshal.WriteIntPtr(block, i * IntPtr.Size, pointers[i]);
+        }
+
+        allocations.Add(block);
+        return block;
+    }
+
+    private static void FreeAllocations(List<IntPtr> allocations)
+    {
+        foreach (var p in allocations)
+        {
+            Marshal.FreeHGlobal(p);
+        }
     }
 
     internal static string ResolveExecutable(string shell) =>

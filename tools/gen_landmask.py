@@ -32,7 +32,7 @@ for row in range(H):
     crossings = sorted(
         x1 + (lat - y1) * (x2 - x1) / (y2 - y1)
         for ring in rings
-        for (x1, y1), (x2, y2) in zip(ring, ring[1:])
+        for (x1, y1), (x2, y2) in zip(ring, ring[1:], strict=False)
         if (y1 > lat) != (y2 > lat)
     )
     for col in range(W):

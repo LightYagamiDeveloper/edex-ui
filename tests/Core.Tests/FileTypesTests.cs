@@ -20,7 +20,10 @@ public class FileTypesTests
     [DataRow(".bashrc", FileCategory.Data)]
     [DataRow("setup.exe", FileCategory.Executable)]
     [DataRow("mystery.qqq", FileCategory.Other)]
-    public void ClassifiesByExtension(string name, FileCategory expected) => Assert.AreEqual(expected, FileTypes.Classify(name));
+    public void ClassifiesByExtension(string name, FileCategory expected)
+    {
+        Assert.AreEqual(expected, FileTypes.Classify(name));
+    }
 
     [TestMethod]
     public void DirectoriesAndLabels()

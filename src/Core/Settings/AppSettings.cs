@@ -71,42 +71,54 @@ public sealed record AppSettings
     public IReadOnlyList<string> Validate()
     {
         List<string> problems = [];
-        if (string.IsNullOrWhiteSpace(Shell))
-        {
-            problems.Add("Shell non può essere vuoto.");
-        }
-
-        if (IsOutOfRange(FontSize, MinFontSize, MaxFontSize))
-        {
-            problems.Add($"FontSize deve essere tra {MinFontSize} e {MaxFontSize} (valore: {FontSize}).");
-        }
-
-        if (Scrollback <= 0)
-        {
-            problems.Add($"Scrollback deve essere positivo (valore: {Scrollback}).");
-        }
-
-        if (MonitorIntervalMs < MinMonitorIntervalMs || MonitorIntervalMs > MaxMonitorIntervalMs)
-        {
-            problems.Add($"MonitorIntervalMs deve essere tra {MinMonitorIntervalMs} e {MaxMonitorIntervalMs} (valore: {MonitorIntervalMs}).");
-        }
-
-        if (IsOutOfRange(SoundVolume, 0, 1))
-        {
-            problems.Add($"SoundVolume deve essere tra 0 e 1 (valore: {SoundVolume}).");
-        }
-
-        if (string.IsNullOrWhiteSpace(Theme))
-        {
-            problems.Add("Theme non può essere vuoto.");
-        }
-
-        if (StartDirectory is { Length: > 0 } start && !Path.IsPathFullyQualified(start))
-        {
-            problems.Add("StartDirectory deve essere un percorso assoluto quando specificato.");
-        }
-
+        AddRequiredText(problems, Shell, "Shell non può essere vuoto.");
+        AddRange(problems, FontSize, MinFontSize, MaxFontSize, nameof(FontSize));
+        AddPositive(problems, Scrollback, nameof(Scrollback));
+        AddRange(problems, MonitorIntervalMs, MinMonitorIntervalMs, MaxMonitorIntervalMs, nameof(MonitorIntervalMs));
+        AddRange(problems, SoundVolume, 0, 1, nameof(SoundVolume));
+        AddRequiredText(problems, Theme, "Theme non può essere vuoto.");
+        AddAbsolutePath(problems, StartDirectory, nameof(StartDirectory));
         return problems;
+    }
+
+    private static void AddRequiredText(List<string> problems, string value, string message)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            problems.Add(message);
+        }
+    }
+
+    private static void AddPositive(List<string> problems, int value, string name)
+    {
+        if (value <= 0)
+        {
+            problems.Add($"{name} deve essere positivo (valore: {value}).");
+        }
+    }
+
+    private static void AddRange(List<string> problems, double value, double min, double max, string name)
+    {
+        if (IsOutOfRange(value, min, max))
+        {
+            problems.Add($"{name} deve essere tra {min} e {max} (valore: {value}).");
+        }
+    }
+
+    private static void AddRange(List<string> problems, int value, int min, int max, string name)
+    {
+        if (value < min || value > max)
+        {
+            problems.Add($"{name} deve essere tra {min} e {max} (valore: {value}).");
+        }
+    }
+
+    private static void AddAbsolutePath(List<string> problems, string? path, string name)
+    {
+        if (path is { Length: > 0 } value && !Path.IsPathFullyQualified(value))
+        {
+            problems.Add($"{name} deve essere un percorso assoluto quando specificato.");
+        }
     }
 
     private static bool IsOutOfRange(double value, double min, double max) =>

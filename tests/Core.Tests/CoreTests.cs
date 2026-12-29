@@ -30,9 +30,20 @@ public class ThemeTests
     public void LoadsCustomThemeAndRejectsInvalid()
     {
         using var dir = new TempDir();
-        File.WriteAllText(System.IO.Path.Combine(dir.Path, "ocean.json"),
-            """{ "accent": "#00AAFF", "background": "#000010", "surface": "#000020", "foreground": "#DDEEFF", "muted": "#334455" }""");
-        File.WriteAllText(System.IO.Path.Combine(dir.Path, "broken.json"), """{ "accent": "blue" }""");
+        File.WriteAllText(
+            System.IO.Path.Combine(dir.Path, "ocean.json"),
+            """
+            {
+              "accent": "#00AAFF",
+              "background": "#000010",
+              "surface": "#000020",
+              "foreground": "#DDEEFF",
+              "muted": "#334455"
+            }
+            """);
+        File.WriteAllText(
+            System.IO.Path.Combine(dir.Path, "broken.json"),
+            """{ "accent": "blue" }""");
         var themes = ThemeLibrary.Load(dir.Path);
         Assert.Contains(t => t.Name == "ocean" && t.Accent == "#00AAFF", themes);
         Assert.DoesNotContain(t => t.Name == "broken", themes);

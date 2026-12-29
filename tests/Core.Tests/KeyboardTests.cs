@@ -9,7 +9,8 @@ public class KeyboardTests
 {
     private const int LayoutFiles = 19;
 
-    private static KeyDefinition Key(KeyboardLayout layout, string label) => layout.Rows.SelectMany(r => r).First(k => k.Label == label);
+    private static KeyDefinition Key(KeyboardLayout layout, string label) =>
+        layout.Rows.SelectMany(r => r).First(k => k.Label == label);
 
     [TestMethod]
     public void LayoutsHaveFiveRowsAndExpectedKeys()

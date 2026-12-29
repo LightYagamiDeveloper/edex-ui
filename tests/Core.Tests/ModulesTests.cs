@@ -36,7 +36,10 @@ public class ShortcutsTests
         Assert.AreSame(Shortcuts.Defaults, Shortcuts.Parse("  "));
         Assert.AreSame(Shortcuts.Defaults, Shortcuts.Parse("{nope"));
         Assert.AreSame(Shortcuts.Defaults, Shortcuts.Parse("null"));
-        var parsed = Shortcuts.Parse("""[{"keys":"Ctrl+B","action":"x","command":"ls\n"},{"keys":"","action":"y"},{"keys":"Ctrl+N","action":""}]""");
+        var parsed = Shortcuts.Parse(
+            """
+            [{"keys":"Ctrl+B","action":"x","command":"ls\n"},{"keys":"","action":"y"},{"keys":"Ctrl+N","action":""}]
+            """);
         Assert.HasCount(1, parsed);
         Assert.AreEqual("ls\n", parsed[0].Command);
         Assert.AreEqual(parsed[0], Shortcuts.Parse(Shortcuts.Serialize(parsed))[0]);
@@ -68,7 +71,9 @@ public class UpdateCheckerTests
 
     private sealed class Stub(HttpStatusCode status, string body, bool fail = false) : HttpMessageHandler
     {
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
         {
             if (fail)
             {
@@ -141,7 +146,9 @@ public class FuzzyFinderTests
         try
         {
             var found = FuzzyFinder.Search(root, "main");
-            Assert.AreSequenceEqual(new[] { "main.cs", Path.Combine("sub", "main_test.cs") }, found.Select(f => f.RelativePath));
+            Assert.AreSequenceEqual(
+                new[] { "main.cs", Path.Combine("sub", "main_test.cs") },
+                found.Select(f => f.RelativePath));
             Assert.HasCount(3, FuzzyFinder.Search(root, "main", new FuzzySearchOptions { ShowHidden = true }));
             Assert.HasCount(1, FuzzyFinder.Search(root, "main", new FuzzySearchOptions { MaxResults = 1 }));
             Assert.IsEmpty(FuzzyFinder.Search(Path.Combine(root, "missing"), "x"));

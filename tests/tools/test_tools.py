@@ -8,9 +8,10 @@ import runpy
 import sys
 import tempfile
 import unittest
-import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest import mock
+
+import defusedxml.ElementTree as ET
 
 TOOLS = Path(__file__).resolve().parents[2] / "tools"
 

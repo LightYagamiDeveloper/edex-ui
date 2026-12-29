@@ -26,12 +26,25 @@ public class NetworkTests
         }
     }
 
-    private static NicInfo Nic(string id, NetworkInterfaceType type = NetworkInterfaceType.Ethernet, OperationalStatus status = OperationalStatus.Up,
-        string address = "192.168.1.5", string? gateway = "192.168.1.1", long rx = 0, long tx = 0, byte[]? mac = null) => new(
-        id, "nic-" + id, type, status,
-        address.Length == 0 ? [] : [IPAddress.Parse(address)],
-        gateway is null ? [] : [IPAddress.Parse(gateway)],
-        mac ?? [0, 0x1a, 0xff, 2, 3, 4], rx, tx);
+    private static NicInfo Nic(
+        string id,
+        NetworkInterfaceType type = NetworkInterfaceType.Ethernet,
+        OperationalStatus status = OperationalStatus.Up,
+        string address = "192.168.1.5",
+        string? gateway = "192.168.1.1",
+        long rx = 0,
+        long tx = 0,
+        byte[]? mac = null) =>
+        new(
+            id,
+            "nic-" + id,
+            type,
+            status,
+            address.Length == 0 ? [] : [IPAddress.Parse(address)],
+            gateway is null ? [] : [IPAddress.Parse(gateway)],
+            mac ?? [0, 0x1a, 0xff, 2, 3, 4],
+            rx,
+            tx);
 
     [TestMethod]
     public void PrimaryInterfacePrefersGatewayThenEthernet()
@@ -40,7 +53,16 @@ public class NetworkTests
         var down = Nic("down", status: OperationalStatus.Down);
         var loop = Nic("loop", NetworkInterfaceType.Loopback, address: "127.0.0.1");
         var tunnel = Nic("tunnel", NetworkInterfaceType.Tunnel);
-        var v6Only = new NicInfo("v6", "v6", NetworkInterfaceType.Ethernet, OperationalStatus.Up, [IPAddress.IPv6Loopback], [], [], 0, 0);
+        var v6Only = new NicInfo(
+            "v6",
+            "v6",
+            NetworkInterfaceType.Ethernet,
+            OperationalStatus.Up,
+            [IPAddress.IPv6Loopback],
+            [],
+            [],
+            0,
+            0);
         var loopAddr = Nic("loopaddr", address: "127.0.0.1");
         Assert.IsNull(NetworkMonitor.FindPrimaryInterface([down, loop, tunnel, v6Only, loopAddr]));
 
@@ -51,7 +73,9 @@ public class NetworkTests
         Assert.AreEqual("anygw", NetworkMonitor.FindPrimaryInterface([other, anyGateway, noGateway, wifi])?.Id);
         Assert.AreEqual("wifi", NetworkMonitor.FindPrimaryInterface([other, wifi])?.Id);
         Assert.AreEqual("other", NetworkMonitor.FindPrimaryInterface([other])?.Id);
-        Assert.AreEqual("gw", NetworkMonitor.FindPrimaryInterface([noGateway, other, Nic("gw", NetworkInterfaceType.Ppp)])?.Id);
+        Assert.AreEqual(
+            "gw",
+            NetworkMonitor.FindPrimaryInterface([noGateway, other, Nic("gw", NetworkInterfaceType.Ppp)])?.Id);
     }
 
     [TestMethod]

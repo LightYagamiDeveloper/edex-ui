@@ -43,6 +43,8 @@ public class PtyTests
     [SupportedOSPlatform("windows")]
     public void BuildsWindowsCommandLine()
     {
-        Assert.AreEqual("cmd.exe /c \"echo a b\" \"x\\\"y\"", WindowsPty.BuildCommandLine("cmd.exe", ["/c", "echo a b", "x\"y"]));
+        Assert.AreEqual(
+            "cmd.exe /c \"echo a b\" \"x\\\"y\"",
+            WindowsPty.BuildCommandLine("cmd.exe", ["/c", "echo a b", "x\"y"]));
     }
 }

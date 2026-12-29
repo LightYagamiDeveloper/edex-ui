@@ -188,7 +188,8 @@ public sealed class UiLayoutTests
         Assert.IsTrue(UiLayout.Compute(1600, 900, true).Rect(UiPanel.None).IsEmpty);
     }
 
-    private static bool Overlaps(UiRect a, UiRect b) => a.X < b.Right && b.X < a.Right && a.Y < b.Bottom && b.Y < a.Bottom;
+    private static bool Overlaps(UiRect a,
+        UiRect b) => a.X < b.Right && b.X < a.Right && a.Y < b.Bottom && b.Y < a.Bottom;
 }
 
 [TestClass]
@@ -199,7 +200,9 @@ public sealed class UiSceneTests
     {
         var scene = new UiScene();
         Assert.AreEqual(0, scene.Count);
-        scene.Text(new UiRect(0, 0, 10, 10), "a", new UiTextStyle(UiBrush.Foreground, 12, UiTextAlign.Left, UiPanel.None));
+        scene.Text(new UiRect(0, 0, 10, 10),
+            "a",
+            new UiTextStyle(UiBrush.Foreground, 12, UiTextAlign.Left, UiPanel.None));
         scene.Rule(new UiRect(0, 0, 10, 1), UiBrush.Muted, UiPanel.None);
         Assert.AreEqual(2, scene.Count);
         scene.Clear();
@@ -285,7 +288,10 @@ public sealed class UiKeyboardTests
     public void ArrangeOnEmptyBoundsOrWithoutRowsGivesNothing()
     {
         Assert.IsEmpty(UiKeyboard.Arrange(TwoRows(), UiRect.Empty, new KeyboardState()));
-        Assert.IsEmpty(UiKeyboard.Arrange(new KeyboardLayout("vuota", []), new UiRect(0, 0, 100, 100), new KeyboardState()));
+        Assert.IsEmpty(UiKeyboard.Arrange(
+            new KeyboardLayout("vuota", []),
+            new UiRect(0, 0, 100, 100),
+            new KeyboardState()));
         var withEmptyRow = new KeyboardLayout("mista", [[], [new KeyDefinition("x")]]);
         Assert.HasCount(1, UiKeyboard.Arrange(withEmptyRow, new UiRect(0, 0, 100, 100), new KeyboardState()));
     }
@@ -408,7 +414,10 @@ public sealed class DashboardTests
         var dashboard = NewDashboard();
         dashboard.AttachSystem(Snapshot(25, 1024, 4096));
         var scene = dashboard.BuildScene(new DateTimeOffset(2026, 11, 14, 9, 8, 7, TimeSpan.Zero));
-        var texts = scene.Elements.Where(e => e.Panel == UiPanel.TopBar && e.Kind == UiElementKind.Text).Select(e => e.Text).ToList();
+        var texts = scene.Elements
+            .Where(e => e.Panel == UiPanel.TopBar && e.Kind == UiElementKind.Text)
+            .Select(e => e.Text)
+            .ToList();
         Assert.Contains(t => t.Contains("host", StringComparison.Ordinal), texts);
         Assert.Contains(t => t.Contains("09:08:07", StringComparison.Ordinal), texts);
         Assert.Contains(t => t.Contains("1g", StringComparison.Ordinal), texts);
@@ -419,7 +428,10 @@ public sealed class DashboardTests
     {
         var dashboard = NewDashboard();
         var scene = dashboard.BuildScene(DateTimeOffset.UnixEpoch);
-        var texts = scene.Elements.Where(e => e.Panel == UiPanel.TopBar && e.Kind == UiElementKind.Text).Select(e => e.Text).ToList();
+        var texts = scene.Elements
+            .Where(e => e.Panel == UiPanel.TopBar && e.Kind == UiElementKind.Text)
+            .Select(e => e.Text)
+            .ToList();
         Assert.Contains(t => t.Contains(Environment.MachineName, StringComparison.Ordinal), texts);
         Assert.Contains(t => t.Contains("00:00:00", StringComparison.Ordinal), texts);
     }
@@ -471,7 +483,10 @@ public sealed class DashboardTests
         var settings = new AppSettings { ShowKeyboard = true, FontSize = 400 };
         var dashboard = new Dashboard(settings, ThemeLibrary.BuiltIn[0], KeyboardLayout.EnUs, new KeyboardState());
         dashboard.Resize(Width, Height);
-        dashboard.AttachListing(new DirectoryListing("/tmp", [new FileEntry("a", "/tmp/a", FileEntryKind.File, 1, DateTime.UnixEpoch, false)], null));
+        dashboard.AttachListing(new DirectoryListing(
+            "/tmp",
+            [new FileEntry("a", "/tmp/a", FileEntryKind.File, 1, DateTime.UnixEpoch, false)],
+            null));
         dashboard.AttachSystem(Snapshot(10, 1, 2));
         var scene = dashboard.BuildScene(DateTimeOffset.UnixEpoch);
         Assert.DoesNotContain(e => e.Panel == UiPanel.Files && e.Payload is FileEntry, scene.Elements);
@@ -484,7 +499,10 @@ public sealed class DashboardTests
         var settings = new AppSettings { FontSize = 0 };
         var dashboard = new Dashboard(settings, ThemeLibrary.BuiltIn[0], KeyboardLayout.EnUs, new KeyboardState());
         dashboard.Resize(Width, Height);
-        dashboard.AttachListing(new DirectoryListing("/tmp", [new FileEntry("a", "/tmp/a", FileEntryKind.File, 1, DateTime.UnixEpoch, false)], null));
+        dashboard.AttachListing(new DirectoryListing(
+            "/tmp",
+            [new FileEntry("a", "/tmp/a", FileEntryKind.File, 1, DateTime.UnixEpoch, false)],
+            null));
         var scene = dashboard.BuildScene(DateTimeOffset.UnixEpoch);
         Assert.DoesNotContain(e => e.Payload is FileEntry, scene.Elements);
     }
@@ -519,8 +537,11 @@ public sealed class DashboardTests
         var dashboard = NewDashboard();
         dashboard.AttachSystem(Snapshot(0, 1024, 4096));
         var scene = dashboard.BuildScene(DateTimeOffset.UnixEpoch);
-        Assert.Contains(e => e.Panel == UiPanel.Memory && e.Text.Contains("1.0 K / 4.0 K", StringComparison.Ordinal), scene.Elements);
-        Assert.AreEqual(0.25, scene.Elements.Single(e => e.Panel == UiPanel.Memory && e.Kind == UiElementKind.Bar).Value, 0.001);
+        Assert.Contains(e => e.Panel == UiPanel.Memory && e.Text.Contains("1.0 K / 4.0 K", StringComparison.Ordinal),
+            scene.Elements);
+        Assert.AreEqual(0.25,
+            scene.Elements.Single(e => e.Panel == UiPanel.Memory && e.Kind == UiElementKind.Bar).Value,
+            0.001);
     }
 
     [TestMethod]
@@ -529,13 +550,19 @@ public sealed class DashboardTests
         var dashboard = NewDashboard();
         dashboard.AttachNetwork(Network(online: true, ping: 12.4));
         var scene = dashboard.BuildScene(DateTimeOffset.UnixEpoch);
-        Assert.Contains(e => e.Panel == UiPanel.Network && e.Text.Contains("2.0 K/s", StringComparison.Ordinal), scene.Elements);
-        Assert.Contains(e => e.Panel == UiPanel.Network && e.Text.Contains("12 ms", StringComparison.Ordinal), scene.Elements);
-        Assert.AreEqual(UiBrush.Muted, scene.Elements.Single(e => e.Panel == UiPanel.Network && e.Text.Contains("connessioni", StringComparison.Ordinal)).Brush);
+        Assert.Contains(e => e.Panel == UiPanel.Network && e.Text.Contains("2.0 K/s", StringComparison.Ordinal),
+            scene.Elements);
+        Assert.Contains(e => e.Panel == UiPanel.Network && e.Text.Contains("12 ms", StringComparison.Ordinal),
+            scene.Elements);
+        Assert.AreEqual(
+            UiBrush.Muted,
+            scene.Elements.Single(e =>
+                e.Panel == UiPanel.Network && e.Text.Contains("connessioni", StringComparison.Ordinal)).Brush);
 
         dashboard.AttachNetwork(Network(online: false, ping: null));
         var offline = dashboard.BuildScene(DateTimeOffset.UnixEpoch);
-        var status = offline.Elements.Single(e => e.Panel == UiPanel.Network && e.Text.Contains("senza risposta", StringComparison.Ordinal));
+        var status = offline.Elements.Single(e =>
+            e.Panel == UiPanel.Network && e.Text.Contains("senza risposta", StringComparison.Ordinal));
         Assert.AreEqual(UiBrush.Danger, status.Brush);
     }
 
@@ -556,7 +583,9 @@ public sealed class DashboardTests
         var scene = dashboard.BuildScene(DateTimeOffset.UnixEpoch);
         var row = scene.Elements.Single(e => e.Panel == UiPanel.Processes && e.Kind == UiElementKind.Text);
         Assert.IsTrue(row.Text.Contains("processo", StringComparison.Ordinal));
-        Assert.IsTrue(row.Text.Contains("13%", StringComparison.Ordinal) || row.Text.Contains("12%", StringComparison.Ordinal));
+        Assert.IsTrue(
+            row.Text.Contains("13%", StringComparison.Ordinal)
+            || row.Text.Contains("12%", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -570,9 +599,11 @@ public sealed class DashboardTests
         Assert.IsNull(frame.Marker);
         Assert.Contains(e => e.Text == "posizione non disponibile", scene.Elements);
 
-        dashboard.AttachLocation(new GeoLocation(45.07, 7.69, "Torino", "Italia", "203.0.113.9", "ipwho.is"));
+        dashboard.AttachLocation(
+            new GeoLocation(45.07, 7.69, "Torino", "Italia", "203.0.113.9", "ipwho.is"));
         var located = dashboard.BuildScene(DateTimeOffset.UnixEpoch);
-        var locatedFrame = Assert.IsInstanceOfType<UiGlobeFrame>(located.Elements.Single(e => e.Kind == UiElementKind.Globe).Payload);
+        var locatedFrame = Assert.IsInstanceOfType<UiGlobeFrame>(
+            located.Elements.Single(e => e.Kind == UiElementKind.Globe).Payload);
         Assert.IsNotNull(locatedFrame.Marker);
         Assert.Contains(e => e.Text == "Torino", located.Elements);
     }
@@ -685,7 +716,10 @@ public sealed class DashboardTests
     public void HitTestResolvesFileRows()
     {
         var dashboard = NewDashboard();
-        dashboard.AttachListing(new DirectoryListing("/tmp", [new FileEntry("a.txt", "/tmp/a.txt", FileEntryKind.File, 1, DateTime.UnixEpoch, false)], null));
+        dashboard.AttachListing(new DirectoryListing(
+            "/tmp",
+            [new FileEntry("a.txt", "/tmp/a.txt", FileEntryKind.File, 1, DateTime.UnixEpoch, false)],
+            null));
         var scene = dashboard.BuildScene(DateTimeOffset.UnixEpoch);
         var row = scene.Elements.First(e => e.Payload is FileEntry);
         var hit = dashboard.HitTest(row.Bounds.X + 1, row.Bounds.Y + 1);
