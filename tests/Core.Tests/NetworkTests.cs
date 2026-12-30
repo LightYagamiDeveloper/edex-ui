@@ -21,6 +21,8 @@ public class NetworkTests
 
         public Task<double?> PingAsync(string host, CancellationToken cancellationToken)
         {
+            _ = host;
+            cancellationToken.ThrowIfCancellationRequested();
             Pings++;
             return Task.FromResult(PingResult);
         }
@@ -30,8 +32,8 @@ public class NetworkTests
         string id,
         NetworkInterfaceType type = NetworkInterfaceType.Ethernet,
         OperationalStatus status = OperationalStatus.Up,
-        string address = "192.168.1.5",
-        string? gateway = "192.168.1.1",
+        string address = "203.0.113.5",
+        string? gateway = "203.0.113.1",
         long rx = 0,
         long tx = 0,
         byte[]? mac = null) =>
@@ -99,12 +101,12 @@ public class NetworkTests
     {
         var now = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         var probe = new FakeProbe(Nic("a", rx: 1000, tx: 500));
-        var monitor = new NetworkMonitor("9.9.9.9", probe, () => now);
+        var monitor = new NetworkMonitor("198.51.100.53", probe, () => now);
 
         var first = await monitor.SampleAsync(TestContext.CancellationToken);
         Assert.IsTrue(first.Online);
-        Assert.AreEqual("192.168.1.5", first.IPv4);
-        Assert.AreEqual("192.168.1.1", first.Gateway);
+        Assert.AreEqual("203.0.113.5", first.IPv4);
+        Assert.AreEqual("203.0.113.1", first.Gateway);
         Assert.AreEqual("00:1a:ff:02:03:04", first.MacAddress);
         Assert.AreEqual(0, first.DownloadBytesPerSecond);
         Assert.AreEqual(12, first.PingMilliseconds);

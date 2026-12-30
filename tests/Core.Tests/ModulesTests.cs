@@ -75,6 +75,8 @@ public class UpdateCheckerTests
             HttpRequestMessage request,
             CancellationToken cancellationToken)
         {
+            ArgumentNullException.ThrowIfNull(request);
+            cancellationToken.ThrowIfCancellationRequested();
             if (fail)
             {
                 throw new HttpRequestException("down");
